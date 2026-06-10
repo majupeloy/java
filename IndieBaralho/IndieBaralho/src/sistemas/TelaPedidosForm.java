@@ -1,0 +1,172 @@
+package sistemas;
+
+import dados.*;
+import dao.*;
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.util.ArrayList;
+import java.util.List;
+
+public class TelaPedidosForm extends JFrame {
+    private JPanel PainelPedido;
+    private JComboBox<Cliente> cbCliente;
+    private JComboBox<Produto> cbProduto;
+    private JTextField txtQuantidade;
+    private JTextField txtPrecoUnitario;
+    private JButton btnAdicionarItem;
+    private JTable tabelaItens;
+    private JButton btnFinalizarPedido;
+
+    private List<ItemPedido> carrinho = new ArrayList<>();
+    private DefaultTableModel modeloTabela;
+
+    public TelaPedidosForm() {
+        setContentPane(PainelPedido);
+        setTitle("Fechamento de Pedidos");
+        setSize(550, 500);
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        setLocationRelativeTo(null);
+
+        modeloTabela = new DefaultTableModel(new Object[]{"ID Produto", "Quantidade", "Preço Unitário"}, 0);
+        tabelaItens.setModel(modeloTabela);
+
+        carregarCombos();
+
+        btnAdicionarItem.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                try {
+                    Produto produtoSelecionado = (Produto) cbProduto.getSelectedItem();
+                    if (produtoSelecionado == null) {
+                        JOptionPane.showMessageDialog(TelaPedidosForm.this, "Selecione um produto primeiro.");
+                        return;
+                    }
+
+                    int idProd = produtoSelecionado.getIdProduto();
+                    int qtd = Integer.parseInt(txtQuantidade.getText().trim());
+                    double preco = Double.parseDouble(txtPrecoUnitario.getText().trim());
+
+                    ItemPedido item = new ItemPedido();
+                    item.setIdProduto(idProd);
+                    item.setQuantidade(qtd);
+                    item.setPrecoUnitario(preco);
+                    carrinho.add(item);
+
+                    modeloTabela.addRow(new Object[]{idProd, qtd, preco});
+
+                    txtQuantidade.setText("");
+                    txtPrecoUnitario.setText("");
+
+                } catch (NumberFormatException ex) {
+                    JOptionPane.showMessageDialog(TelaPedidosForm.this, "Insira valores numéricos válidos nos campos.", "Aviso", JOptionPane.WARNING_MESSAGE);
+                }
+            }
+        });
+
+        btnFinalizarPedido.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                if (carrinho.isEmpty()) {
+                    JOptionPane.showMessageDialog(TelaPedidosForm.this, "O carrinho está vazio.", "Aviso", JOptionPane.WARNING_MESSAGE);
+                    return;
+                }
+
+                Cliente clienteSelecionado = (Cliente) cbCliente.getSelectedItem();
+                if (clienteSelecionado == null) {
+                    JOptionPane.showMessageDialog(TelaPedidosForm.this, "Selecione um cliente válido.");
+                    return;
+                }
+
+                int idCliente = clienteSelecionado.getIdCliente();
+                double totalVenda = 0;
+                for (ItemPedido item : carrinho) {
+                    totalVenda += (item.getQuantidade() * item.getPrecoUnitario());
+                }
+
+                Pedido pedido = new Pedido();
+                pedido.setIdCliente(idCliente);
+                pedido.setValorTotal(totalVenda);
+
+                PedidoDAO dao = new PedidoDAO();
+                if (dao.salvarPedidoComItens(pedido, carrinho)) {
+                    JOptionPane.showMessageDialog(TelaPedidosForm.this, "Pedido fechado com sucesso!\nTotal: R$ " + String.format("%.2f", totalVenda), "Sucesso", JOptionPane.INFORMATION_MESSAGE);
+                    dispose();
+                } else {
+                    JOptionPane.showMessageDialog(TelaPedidosForm.this, "Erro ao gravar pedido no banco de dados.", "Erro", JOptionPane.ERROR_MESSAGE);
+                }
+            }
+        });
+    }
+
+    @SuppressWarnings("unchecked")
+    private void carregarCombos() {
+        // Popula Clientes de forma segura convertendo os modelos dos Combos
+        ClienteDAO cDao = new ClienteDAO();
+        List<Cliente> clientes = cDao.buscarTodos();
+        DefaultComboBoxModel<Cliente> modelCliente = new DefaultComboBoxModel<>();
+        for (Cliente c : clientes) {
+            modelCliente.addElement(c);
+        }
+        cbCliente.setModel(modelCliente);
+
+        ProdutoDAO pDao = new ProdutoDAO();
+        List<Produto> produtos = pDao.buscarTodos();
+        DefaultComboBoxModel<Produto> modelProduto = new DefaultComboBoxModel<>();
+        for (Produto p : produtos) {
+            modelProduto.addElement(p);
+        }
+        cbProduto.setModel(modelProduto);
+    }
+
+    {
+// GUI initializer generated by IntelliJ IDEA GUI Designer
+// >>> IMPORTANT!! <<<
+// DO NOT EDIT OR ADD ANY CODE HERE!
+        $$$setupUI$$$();
+    }
+
+    /**
+     * Method generated by IntelliJ IDEA GUI Designer
+     * >>> IMPORTANT!! <<<
+     * DO NOT edit this method OR call it in your code!
+     *
+     * @noinspection ALL
+     */
+    private void $$$setupUI$$$() {
+        PainelPedido = new JPanel();
+        PainelPedido.setLayout(new com.intellij.uiDesigner.core.GridLayoutManager(7, 2, new Insets(0, 0, 0, 0), -1, -1));
+        final JLabel label1 = new JLabel();
+        label1.setText("Quantidade:");
+        PainelPedido.add(label1, new com.intellij.uiDesigner.core.GridConstraints(2, 0, 1, 1, com.intellij.uiDesigner.core.GridConstraints.ANCHOR_WEST, com.intellij.uiDesigner.core.GridConstraints.FILL_NONE, com.intellij.uiDesigner.core.GridConstraints.SIZEPOLICY_FIXED, com.intellij.uiDesigner.core.GridConstraints.SIZEPOLICY_FIXED, null, null, null, 0, false));
+        final JLabel label2 = new JLabel();
+        label2.setText("Preço Unitário:");
+        PainelPedido.add(label2, new com.intellij.uiDesigner.core.GridConstraints(3, 0, 1, 1, com.intellij.uiDesigner.core.GridConstraints.ANCHOR_WEST, com.intellij.uiDesigner.core.GridConstraints.FILL_NONE, com.intellij.uiDesigner.core.GridConstraints.SIZEPOLICY_FIXED, com.intellij.uiDesigner.core.GridConstraints.SIZEPOLICY_FIXED, null, null, null, 0, false));
+        txtQuantidade = new JTextField();
+        PainelPedido.add(txtQuantidade, new com.intellij.uiDesigner.core.GridConstraints(2, 1, 1, 1, com.intellij.uiDesigner.core.GridConstraints.ANCHOR_WEST, com.intellij.uiDesigner.core.GridConstraints.FILL_HORIZONTAL, com.intellij.uiDesigner.core.GridConstraints.SIZEPOLICY_WANT_GROW, com.intellij.uiDesigner.core.GridConstraints.SIZEPOLICY_FIXED, null, new Dimension(150, -1), null, 0, false));
+        txtPrecoUnitario = new JTextField();
+        PainelPedido.add(txtPrecoUnitario, new com.intellij.uiDesigner.core.GridConstraints(3, 1, 1, 1, com.intellij.uiDesigner.core.GridConstraints.ANCHOR_WEST, com.intellij.uiDesigner.core.GridConstraints.FILL_HORIZONTAL, com.intellij.uiDesigner.core.GridConstraints.SIZEPOLICY_WANT_GROW, com.intellij.uiDesigner.core.GridConstraints.SIZEPOLICY_FIXED, null, new Dimension(150, -1), null, 0, false));
+        btnAdicionarItem = new JButton();
+        btnAdicionarItem.setText("Adicionar Item");
+        PainelPedido.add(btnAdicionarItem, new com.intellij.uiDesigner.core.GridConstraints(4, 1, 1, 1, com.intellij.uiDesigner.core.GridConstraints.ANCHOR_CENTER, com.intellij.uiDesigner.core.GridConstraints.FILL_HORIZONTAL, com.intellij.uiDesigner.core.GridConstraints.SIZEPOLICY_CAN_SHRINK | com.intellij.uiDesigner.core.GridConstraints.SIZEPOLICY_CAN_GROW, com.intellij.uiDesigner.core.GridConstraints.SIZEPOLICY_FIXED, null, null, null, 0, false));
+        tabelaItens = new JTable();
+        PainelPedido.add(tabelaItens, new com.intellij.uiDesigner.core.GridConstraints(5, 1, 1, 1, com.intellij.uiDesigner.core.GridConstraints.ANCHOR_CENTER, com.intellij.uiDesigner.core.GridConstraints.FILL_BOTH, com.intellij.uiDesigner.core.GridConstraints.SIZEPOLICY_WANT_GROW, com.intellij.uiDesigner.core.GridConstraints.SIZEPOLICY_WANT_GROW, null, new Dimension(150, 50), null, 0, false));
+        btnFinalizarPedido = new JButton();
+        btnFinalizarPedido.setText("Finalizar Pedido");
+        PainelPedido.add(btnFinalizarPedido, new com.intellij.uiDesigner.core.GridConstraints(6, 1, 1, 1, com.intellij.uiDesigner.core.GridConstraints.ANCHOR_CENTER, com.intellij.uiDesigner.core.GridConstraints.FILL_HORIZONTAL, com.intellij.uiDesigner.core.GridConstraints.SIZEPOLICY_CAN_SHRINK | com.intellij.uiDesigner.core.GridConstraints.SIZEPOLICY_CAN_GROW, com.intellij.uiDesigner.core.GridConstraints.SIZEPOLICY_FIXED, null, null, null, 0, false));
+        cbCliente = new JComboBox();
+        PainelPedido.add(cbCliente, new com.intellij.uiDesigner.core.GridConstraints(0, 0, 1, 2, com.intellij.uiDesigner.core.GridConstraints.ANCHOR_WEST, com.intellij.uiDesigner.core.GridConstraints.FILL_HORIZONTAL, com.intellij.uiDesigner.core.GridConstraints.SIZEPOLICY_CAN_GROW, com.intellij.uiDesigner.core.GridConstraints.SIZEPOLICY_FIXED, null, null, null, 0, false));
+        cbProduto = new JComboBox();
+        PainelPedido.add(cbProduto, new com.intellij.uiDesigner.core.GridConstraints(1, 0, 1, 2, com.intellij.uiDesigner.core.GridConstraints.ANCHOR_WEST, com.intellij.uiDesigner.core.GridConstraints.FILL_HORIZONTAL, com.intellij.uiDesigner.core.GridConstraints.SIZEPOLICY_CAN_GROW, com.intellij.uiDesigner.core.GridConstraints.SIZEPOLICY_FIXED, null, null, null, 0, false));
+    }
+
+    /**
+     * @noinspection ALL
+     */
+    public JComponent $$$getRootComponent$$$() {
+        return PainelPedido;
+    }
+
+}
